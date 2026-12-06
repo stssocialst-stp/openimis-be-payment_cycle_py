@@ -46,6 +46,10 @@ class Query(graphene.ObjectType):
     def resolve_payment_cycle(self, info, **kwargs):
         filters = append_validity_filter(**kwargs)
 
+        search = (kwargs.get("search") or "").strip()[:100]
+        if search:
+            filters.append(Q(code__icontains=search))
+
         client_mutation_id = kwargs.get("client_mutation_id")
         if client_mutation_id:
             wait_for_mutation(client_mutation_id)
